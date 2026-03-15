@@ -50,6 +50,9 @@ web_modules/
 # Optional npm cache directory
 .npm
 
+# npm publish token
+.npmrc
+
 # Optional eslint cache
 .eslintcache
 
@@ -80,7 +83,7 @@ out
 
 # Nuxt.js build / generate output
 .nuxt
-dist
+# Note: dist directory is included for this CLI tool
 
 # Gatsby files
 .cache/

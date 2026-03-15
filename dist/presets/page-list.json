@@ -1,0 +1,61 @@
+{
+  "name": "列表页预设",
+  "type": "page-list",
+  "description": "生成包含搜索栏、数据表格、分页和操作按钮的列表页面",
+  "features": {
+    "searchBar": true,
+    "dataTable": true,
+    "pagination": true,
+    "actionButtons": true
+  },
+  "defaultFields": [
+    {
+      "prop": "id",
+      "label": "ID",
+      "type": "number",
+      "width": 80,
+      "searchable": false
+    },
+    {
+      "prop": "name",
+      "label": "名称",
+      "type": "input",
+      "searchable": true,
+      "placeholder": "请输入名称"
+    },
+    {
+      "prop": "status",
+      "label": "状态",
+      "type": "select",
+      "searchable": true,
+      "options": [
+        { "label": "启用", "value": 1 },
+        { "label": "禁用", "value": 0 }
+      ]
+    },
+    {
+      "prop": "createTime",
+      "label": "创建时间",
+      "type": "datetime",
+      "searchable": true,
+      "format": "YYYY-MM-DD HH:mm:ss"
+    }
+  ],
+  "actions": [
+    {
+      "type": "add",
+      "label": "新增",
+      "permission": "add"
+    },
+    {
+      "type": "edit",
+      "label": "编辑",
+      "permission": "edit"
+    },
+    {
+      "type": "delete",
+      "label": "删除",
+      "permission": "delete"
+    }
+  ]
+}

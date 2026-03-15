@@ -1,0 +1,77 @@
+{
+  "name": "vue-crud-form-kit",
+  "version": "1.0.4",
+  "description": "A CLI tool to generate Vue3 CRUD pages with Element Plus and TypeScript",
+  "main": "dist/index.js",
+  "bin": {
+    "vue-crud": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "src/templates",
+    "src/data/presets",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsup",
+    "test": "vitest",
+    "test:e2e": "tsx test-e2e.js",
+    "test:core": "tsx test-core.js",
+    "lint": "eslint src --ext .ts",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm run build"
+  },
+  "keywords": [
+    "vue",
+    "vue3",
+    "crud",
+    "generator",
+    "cli",
+    "element-plus",
+    "typescript",
+    "code-generator",
+    "scaffold",
+    "boilerplate"
+  ],
+  "author": "",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "commander": "^11.1.0",
+    "ejs": "^3.1.9",
+    "fs-extra": "^11.2.0",
+    "inquirer": "^8.2.6",
+    "ora": "^5.4.1"
+  },
+  "devDependencies": {
+    "@types/ejs": "^3.1.5",
+    "@types/fs-extra": "^11.0.4",
+    "@types/inquirer": "^8.2.10",
+    "@types/node": "^20.11.16",
+    "@typescript-eslint/eslint-plugin": "^6.20.0",
+    "@typescript-eslint/parser": "^6.20.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.2.4",
+    "tsup": "^8.0.1",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/vue-crud-form-kit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/vue-crud-form-kit/issues"
+  },
+  "homepage": "https://github.com/your-username/vue-crud-form-kit#readme"
+}

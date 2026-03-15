@@ -1,0 +1,284 @@
+<template>
+  <div class="<%= toKebabCase(pageName) %>">
+    <% if (hasSearchBar) { %>
+    <!-- 搜索栏 -->
+    <el-form :inline="true" :model="searchForm" class="search-form">
+      <% searchableFields.forEach(function(field) {
+         var isInput = field.type == 'input';
+         var isSelect = field.type == 'select';
+         var isDate = field.type == 'date';
+         var isDateTime = field.type == 'datetime';
+         var isDateOrDateTime = isDate || isDateTime;
+         var timeFormat = isDateTime ? ' HH:mm:ss' : '';
+      %>
+      <% if (isInput) { %>
+      <el-form-item label="<%= field.label %>">
+        <el-input v-model="searchForm.<%= field.prop %>" placeholder="<%= field.placeholder || '请输入' + field.label %>" clearable />
+      </el-form-item>
+      <% } else if (isSelect) { %>
+      <el-form-item label="<%= field.label %>">
+        <el-select v-model="searchForm.<%= field.prop %>" placeholder="请选择<%= field.label %>" clearable>
+          <% if (field.options) { %>
+          <% field.options.forEach(function(option) { %>
+          <el-option label="<%= option.label %>" value="<%= option.value %>" />
+          <% }) %>
+          <% } %>
+        </el-select>
+      </el-form-item>
+      <% } else if (isDateOrDateTime) { %>
+      <el-form-item label="<%= field.label %>">
+        <el-date-picker
+          v-model="searchForm.<%= field.prop %>"
+          type="<%= isDateTime ? 'datetime' : 'date' %>"
+          placeholder="请选择<%= field.label %>"
+          format="YYYY-MM-DD<%= timeFormat %>"
+          value-format="YYYY-MM-DD<%= timeFormat %>"
+        />
+      </el-form-item>
+      <% } %>
+      <% }) %>
+      <el-form-item>
+        <el-button type="primary" @click="handleSearch">查询</el-button>
+        <el-button @click="handleReset">重置</el-button>
+      </el-form-item>
+    </el-form>
+    <% } %>
+
+    <% if (hasActionButtons) { %>
+    <!-- 操作按钮 -->
+    <div class="action-buttons">
+      <% actions.forEach(function(action) {
+         var isAdd = action.type == 'add';
+      %>
+      <% if (isAdd) { %>
+      <el-button type="primary" @click="handleAdd">
+        <%= action.label %>
+      </el-button>
+      <% } %>
+      <% }) %>
+    </div>
+    <% } %>
+
+    <% if (hasDataTable) { %>
+    <!-- 数据表格 -->
+    <el-table
+      v-loading="loading"
+      :data="tableData"
+      border
+      stripe
+      style="width: 100%"
+    >
+      <% fields.forEach(function(field) { %>
+      <el-table-column
+        prop="<%= field.prop %>"
+        label="<%= field.label %>"
+        <% if (field.width) { %>
+        width="<%= field.width %>"
+        <% } %>
+      />
+      <% }) %>
+      <% if (hasActionButtons) { %>
+      <el-table-column label="操作" fixed="right" width="200">
+        <template #default="{ row }">
+          <% actions.forEach(function(action) {
+             var isEdit = action.type == 'edit';
+             var isDelete = action.type == 'delete';
+          %>
+          <% if (isEdit) { %>
+          <el-button link type="primary" @click="handleEdit(row)">
+            <%= action.label %>
+          </el-button>
+          <% } else if (isDelete) { %>
+          <el-button link type="danger" @click="handleDelete(row)">
+            <%= action.label %>
+          </el-button>
+          <% } %>
+          <% }) %>
+        </template>
+      </el-table-column>
+      <% } %>
+    </el-table>
+    <% } %>
+
+    <% if (hasPagination) { %>
+    <!-- 分页 -->
+    <el-pagination
+      v-model:current-page="pagination.current"
+      v-model:page-size="pagination.pageSize"
+      :page-sizes="[10, 20, 50, 100]"
+      :total="pagination.total"
+      layout="total, sizes, prev, pager, next, jumper"
+      @size-change="handleSizeChange"
+      @current-change="handleCurrentChange"
+    />
+    <% } %>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, reactive, onMounted } from 'vue';
+<% if (imports.length > 0) { %>
+import { <%- imports.join(', ') %> } from 'element-plus';
+<% } %>
+import { <%= pageClassName %>Api } from '@/api/<%= toCamelCase(pageName) %>';
+
+/**
+ * <%= description %>
+ */
+
+// 搜索表单
+<% if (hasSearchBar) { %>
+const searchForm = reactive<{
+  <% searchableFields.forEach(function(field) { %>
+  <%= field.prop %>?: any;
+  <% }) %>
+}>({
+  <% searchableFields.forEach(function(field) { %>
+  <%= field.prop %>: undefined,
+  <% }) %>
+});
+<% } %>
+
+// 表格数据
+<% if (hasDataTable) { %>
+const loading = ref(false);
+const tableData = ref<any[]>([]);
+<% } %>
+
+// 分页
+<% if (hasPagination) { %>
+const pagination = reactive({
+  current: 1,
+  pageSize: 10,
+  total: 0,
+});
+<% } %>
+
+/**
+ * 查询列表
+ */
+const fetchData = async () => {
+  <% if (hasDataTable) { %>
+  loading.value = true;
+  try {
+    const params = {
+      <% if (hasSearchBar) { %>
+      ...searchForm,
+      <% } %>
+      <% if (hasPagination) { %>
+      current: pagination.current,
+      pageSize: pagination.pageSize,
+      <% } %>
+    };
+    const res = await <%= pageClassName %>Api.getList(params);
+    <% if (hasDataTable) { %>
+    tableData.value = res.data.list || [];
+    <% } %>
+    <% if (hasPagination) { %>
+    pagination.total = res.data.total || 0;
+    <% } %>
+  } finally {
+    loading.value = false;
+  }
+  <% } %>
+};
+
+/**
+ * 搜索
+ */
+<% if (hasSearchBar) { %>
+const handleSearch = () => {
+  <% if (hasPagination) { %>
+  pagination.current = 1;
+  <% } %>
+  fetchData();
+};
+<% } %>
+
+/**
+ * 重置
+ */
+<% if (hasSearchBar) { %>
+const handleReset = () => {
+  <% searchableFields.forEach(function(field) { %>
+  searchForm.<%= field.prop %> = undefined;
+  <% }) %>
+  <% if (hasPagination) { %>
+  pagination.current = 1;
+  <% } %>
+  fetchData();
+};
+<% } %>
+
+<% if (hasActionButtons) { %>
+/**
+ * 新增
+ */
+const handleAdd = () => {
+  // TODO: 实现新增逻辑
+  console.log('新增');
+};
+
+/**
+ * 编辑
+ */
+const handleEdit = (row: any) => {
+  // TODO: 实现编辑逻辑
+  console.log('编辑', row);
+};
+
+/**
+ * 删除
+ */
+const handleDelete = (row: any) => {
+  // TODO: 实现删除逻辑
+  console.log('删除', row);
+};
+<% } %>
+
+<% if (hasPagination) { %>
+/**
+ * 分页大小改变
+ */
+const handleSizeChange = (size: number) => {
+  pagination.pageSize = size;
+  fetchData();
+};
+
+/**
+ * 当前页改变
+ */
+const handleCurrentChange = (page: number) => {
+  pagination.current = page;
+  fetchData();
+};
+<% } %>
+
+// 初始化
+onMounted(() => {
+  fetchData();
+});
+</script>
+
+<style scoped lang="scss">
+.<%= toKebabCase(pageName) %> {
+  padding: 20px;
+
+  .search-form {
+    margin-bottom: 20px;
+    background: #fff;
+    padding: 20px;
+    border-radius: 4px;
+  }
+
+  .action-buttons {
+    margin-bottom: 20px;
+  }
+
+  .el-pagination {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+</style>

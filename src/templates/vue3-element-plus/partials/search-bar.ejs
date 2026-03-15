@@ -1,0 +1,37 @@
+<%#
+  搜索栏组件片段
+  使用方式：<%- include('partials/search-bar', { fields: searchableFields }) %>
+%-%>
+<el-form :inline="true" :model="searchForm" class="search-form">
+  <% fields.forEach(function(field) { %>
+  <% if (field.type === 'input') { %>
+  <el-form-item label="<%= field.label %>">
+    <el-input v-model="searchForm.<%= field.prop %>" placeholder="<%= field.placeholder || '请输入' + field.label %>" clearable />
+  </el-form-item>
+  <% } else if (field.type === 'select') { %>
+  <el-form-item label="<%= field.label %>">
+    <el-select v-model="searchForm.<%= field.prop %>" placeholder="请选择<%= field.label %>" clearable>
+      <% if (field.options) { %>
+      <% field.options.forEach(function(option) { %>
+      <el-option label="<%= option.label %>" value="<%= option.value %>" />
+      <% }) %>
+      <% } %>
+    </el-select>
+  </el-form-item>
+  <% } else if (field.type === 'date' || field.type === 'datetime') { %>
+  <el-form-item label="<%= field.label %>">
+    <el-date-picker
+      v-model="searchForm.<%= field.prop %>"
+      type="<%= field.type === 'datetime' ? 'datetime' : 'date' %>"
+      placeholder="请选择<%= field.label %>"
+      format="YYYY-MM-DD<%= field.type === 'datetime' ? ' HH:mm:ss' : '' %>"
+      value-format="YYYY-MM-DD<%= field.type === 'datetime' ? ' HH:mm:ss' : '' %>"
+    />
+  </el-form-item>
+  <% } %>
+  <% }) %>
+  <el-form-item>
+    <el-button type="primary" @click="handleSearch">查询</el-button>
+    <el-button @click="handleReset">重置</el-button>
+  </el-form-item>
+</el-form>

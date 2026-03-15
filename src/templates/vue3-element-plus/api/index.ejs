@@ -1,0 +1,68 @@
+import request from '@/utils/request';
+
+/**
+ * <%= description %>
+ */
+
+// 接口响应类型
+export interface <%= apiName %>ListResponse {
+  list: any[];
+  total: number;
+}
+
+// 接口请求类型
+export interface <%= apiName %>ListRequest {
+  current?: number;
+  pageSize?: number;
+  [key: string]: any;
+}
+
+/**
+ * <%= moduleName %>模块API
+ */
+export const <%= apiName %>Api = {
+  /**
+   * 获取列表
+   */
+  getList: (params: <%= apiName %>ListRequest) => {
+    return request.get<<%= apiName %>ListResponse>('<%= endpoints.find(e => e.name === 'getList')?.url || '/' + moduleName + '/list' %>', { params });
+  },
+
+  <% if (endpoints.find(e => e.name === 'getDetail')) { %>
+  /**
+   * 获取详情
+   */
+  getDetail: (id: string | number) => {
+    return request.get(`<%= endpoints.find(e => e.name === 'getDetail')?.url || '/' + moduleName + '/detail' %>/${id}`);
+  },
+  <% } %>
+
+  <% if (endpoints.find(e => e.name === 'create')) { %>
+  /**
+   * 新增
+   */
+  create: (data: any) => {
+    return request.post('<%= endpoints.find(e => e.name === 'create')?.url || '/' + moduleName + '/create' %>', data);
+  },
+  <% } %>
+
+  <% if (endpoints.find(e => e.name === 'update')) { %>
+  /**
+   * 更新
+   */
+  update: (id: string | number, data: any) => {
+    return request.put(`<%= endpoints.find(e => e.name === 'update')?.url || '/' + moduleName + '/update' %>/${id}`, data);
+  },
+  <% } %>
+
+  <% if (endpoints.find(e => e.name === 'delete')) { %>
+  /**
+   * 删除
+   */
+  delete: (id: string | number) => {
+    return request.delete(`<%= endpoints.find(e => e.name === 'delete')?.url || '/' + moduleName + '/delete' %>/${id}`);
+  },
+  <% } %>
+};
+
+export default <%= apiName %>Api;
